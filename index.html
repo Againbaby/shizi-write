@@ -17,6 +17,11 @@ dialog.help-dialog[open]{display:flex;flex-direction:column;width:min(94vw,640px
 .glyph-adjust{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:#f7faf5;display:flex;flex-direction:column;gap:9px}.adjust-actions{display:flex;gap:8px}.adjust-actions button{font-size:12px;padding:8px 12px}.glyph-adjust label{font-size:12px;display:flex;align-items:center;gap:7px}.glyph-adjust input{accent-color:var(--green)}.glyph-adjust p{font-size:11px;line-height:1.7;margin:0}@media(max-width:1050px){body[data-pane="settings"] .glyph-adjust{display:none}.glyph-adjust label{font-size:13px;line-height:1.6}.glyph-adjust input{width:18px;height:18px;flex-shrink:0}.adjust-actions{display:grid;grid-template-columns:1fr 1fr}.adjust-actions button{min-height:44px;font-size:13px}.glyph-adjust p{font-size:12px}}
 
 .quality-options{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:12px}.quality-options label{display:flex;align-items:center;gap:7px}.quality-options select{padding:7px;font-size:12px}@media(max-width:1050px){body[data-pane="settings"] .quality-options{display:none}.quality-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quality-options label{flex-direction:column;align-items:stretch;font-size:12px}.quality-options select{font-size:16px;min-height:42px}}
+
+dialog:not([open]){display:none!important}
+.ink-dialog-layer{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:100000;background:#173e3266;display:flex;align-items:center;justify-content:center}
+.ink-dialog-layer>dialog[open]{display:block;position:relative;margin:0;background:white;max-height:85vh;overflow:auto;box-shadow:0 12px 44px #173e3233}
+.ink-dialog-layer>dialog.help-dialog[open]{display:flex}
 </style><style>.mobile-nav,#settingsDone{display:none}.independent-handle{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}.independent-handle input{accent-color:var(--green)}canvas.pan-canvas{cursor:grab!important}.canvas-viewport{scrollbar-gutter:stable}#toast{max-width:calc(100vw - 24px);text-align:center}button,input,select{ -webkit-tap-highlight-color:transparent}
 @media(max-width:1050px){
  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}header{padding:14px 14px 10px;gap:10px}.brand{gap:10px}.logo{width:40px;height:40px;font-size:25px;border-radius:11px}h1{font-size:23px}h1 small{display:inline;font-size:12px;margin-left:8px}.brand p{display:none}.head-actions{gap:8px;justify-content:flex-start}.head-actions span{margin-right:auto;font-size:11px}.head-actions button{font-size:12px;min-height:40px;padding:8px 12px}
@@ -353,6 +358,7 @@ function setCanvasPan(value){canvasPan=value;canvasPanDrag=null;$('#panCanvas').
 function handleViewportPan(e){if(!canvasPan)return false;e.preventDefault();const view=$('.canvas-viewport');if(e.type==='pointerdown'&&!canvasPanDrag){canvasPanDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop};canvas.setPointerCapture(e.pointerId)}else if(canvasPanDrag?.id===e.pointerId){if(e.type==='pointermove'){view.scrollLeft=canvasPanDrag.left+canvasPanDrag.x-e.clientX;view.scrollTop=canvasPanDrag.top+canvasPanDrag.y-e.clientY}else canvasPanDrag=null}return true}
 function updateMobileContext(){const text=traceMode?traceProject?.name||'图片描摹':current;$('#mobileCurrent').textContent=text;$('#mobileCurrent').title=text;$('#mobileCount').textContent=traceMode?'图片描摹':Object.keys(data).length+' 字已录入'}
 function initMobileUI(){
+ initAppleButtons();
  $('#backToInk').onclick=()=>setMobilePane('write');
  $('#lockInk').onclick=()=>{
    if(drawing)return;
@@ -372,6 +378,35 @@ document.addEventListener('click',e=>{if(e.isTrusted&&e.detail>0&&lastTouchActio
 
 document.addEventListener('pointermove',e=>{if(touchButton&&e.pointerId===touchButton.id&&Math.hypot(e.clientX-touchButton.x,e.clientY-touchButton.y)>12)touchButton=null},true);
 
+
+// Prefer native clicks. On older Safari a tap after handwriting can end
+// without a click. Only recover a stationary release on the same control.
+function initAppleButtons(){
+ if(!appleTouch)return;
+ const targets='#clear,#confirmDialog,#cancelDialog,#next,#previous,#undo,#redo';
+ let pressed=null,pending=null;
+ const cancel=()=>{clearTimeout(pending);pending=null};
+ document.addEventListener('click',cancel,true);
+ document.addEventListener('pointerdown',e=>{
+  cancel();
+  const b=e.target.closest?.(targets);
+  pressed=b&&!b.disabled&&['touch','pen'].includes(e.pointerType)?
+   {b,id:e.pointerId,x:e.clientX,y:e.clientY,letter:current}:null
+ },true);
+ document.addEventListener('pointercancel',()=>{pressed=null},true);
+ document.addEventListener('pointermove',e=>{
+  if(pressed&&pressed.id===e.pointerId&&Math.hypot(e.clientX-pressed.x,e.clientY-pressed.y)>12)pressed=null
+ },true);
+ document.addEventListener('pointerup',e=>{
+  const t=pressed;pressed=null;
+  if(!t||t.id!==e.pointerId||e.target.closest?.(targets)!==t.b||
+     Math.hypot(e.clientX-t.x,e.clientY-t.y)>12)return;
+  pending=setTimeout(()=>{
+   if(!t.b.disabled&&current===t.letter&&t.b.getClientRects().length&&
+      document.elementFromPoint(e.clientX,e.clientY)?.closest('button')===t.b)t.b.click()
+  },450)
+ },true)
+}
 </script><script>'use strict';
 let touchStroke=null;
 function beginTouchStroke(e){touchStroke={type:e.pointerType,time:e.timeStamp,before:snapshot(),undo:undoStack.slice(),redo:redoStack.slice()}}
@@ -997,9 +1032,9 @@ function presentJSON(name,text,project,forcePanel=false){
       say('自动复制受限，请长按下方文本，选择全选并复制。');
     }
   };
-  find('closeDelivery').onclick=()=>panel.close();
+  find('closeDelivery').onclick=()=>closeInkDialog(panel);
   panel.onclose=()=>{if(href)setTimeout(()=>URL.revokeObjectURL(href),60000);panel.remove()};
-  panel.showModal();
+  showInkDialog(panel);
 }
 </script><script>'use strict';
 // Safari before 15.4 lacks Array.at, including on the very first raw sample.
@@ -1020,7 +1055,28 @@ let bookId='original',books=[],importing=false,switching=false;
 let db,data=Object.create(null),extras=[],current='永',paths=[],redo=[],tab='match',page=0,guide=true,reference=true,drawing=false,activePointer=null,playing=false,playToken=0,saveChain=Promise.resolve();
 const PAGE=60,clone=x=>JSON.parse(JSON.stringify(x));
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),3000)}
-function modal(title,text,action,input=false){$('#dialog').classList.remove('help-dialog');$('#cancelDialog').hidden=false;$('#confirmDialog').textContent='确认';$('#dialogTitle').textContent=title;$('#dialogContent').replaceChildren();if(input){let t=document.createElement('textarea');t.id='dialogInput';t.placeholder=text;$('#dialogContent').append(t)}else $('#dialogContent').textContent=text;$('#confirmDialog').onclick=()=>{let value=input?$('#dialogInput').value:null;$('#dialog').close();action?.(value)};$('#cancelDialog').onclick=()=>$('#dialog').close();$('#dialog').showModal()}
+// Older iPadOS treats dialog as ordinary inline content.
+function showInkDialog(panel){
+ if(typeof panel.showModal==='function'&&typeof panel.close==='function'){
+  panel.showModal();return
+ }
+ const layer=document.createElement('div');
+ layer.className='ink-dialog-layer';
+ panel.before(layer);
+ layer.append(panel);
+ panel.setAttribute('role','dialog');
+ panel.setAttribute('aria-modal','true');
+ panel.setAttribute('open','');
+ panel.querySelector('textarea,button:not([hidden])')?.focus()
+}
+function closeInkDialog(panel){
+ const layer=panel.parentElement;
+ if(!layer.classList.contains('ink-dialog-layer'))return panel.close();
+ panel.removeAttribute('open');
+ layer.replaceWith(panel);
+ panel.onclose?.()
+}
+function modal(title,text,action,input=false){$('#dialog').classList.remove('help-dialog');$('#cancelDialog').hidden=false;$('#confirmDialog').textContent='确认';$('#dialogTitle').textContent=title;$('#dialogContent').replaceChildren();if(input){let t=document.createElement('textarea');t.id='dialogInput';t.placeholder=text;$('#dialogContent').append(t)}else $('#dialogContent').textContent=text;$('#confirmDialog').onclick=()=>{let value=input?$('#dialogInput').value:null;closeInkDialog($('#dialog'));action?.(value)};$('#cancelDialog').onclick=()=>closeInkDialog($('#dialog'));showInkDialog($('#dialog'))}
 function transaction(stores,run){return new Promise((resolve,reject)=>{let t=db.transaction(stores,'readwrite');run(t);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
 function renderBooks(){let el=$('#bookSelect');el.replaceChildren();for(const b of books){let o=document.createElement('option');o.value=b.id;o.textContent=b.name;el.append(o)}el.value=bookId}
 async function loadBook(id){switching=true;$('#bookSelect').disabled=true;try{await saveChain;stopPlayback();const fresh=Object.create(null);await new Promise((resolve,reject)=>{let t=db.transaction('bookGlyphs'),r=t.objectStore('bookGlyphs').openCursor(IDBKeyRange.bound([id,''],[id,'\uffff']));r.onsuccess=()=>{let c=r.result;if(c){fresh[c.key[1]]=c.value;c.continue()}else resolve()};r.onerror=()=>reject(r.error)});await loadSamples(id,fresh);bookId=id;data=fresh;extras=[...new Set([...(books.find(b=>b.id===id)?.extras||[]),...Object.keys(data)])];await transaction(['prefs'],t=>t.objectStore('prefs').put(id,'active'));page=0;$('#search').value='';renderBooks();if(tab==='parts')resumeParts(false);else if(tab==='match')resumeMatch(false);else select('永')}finally{switching=false;$('#bookSelect').disabled=false}}
@@ -1079,7 +1135,13 @@ function move(delta){if(walkReview(delta))return;if(tab==='parts')return movePar
  if(i<0&&$('#unwritten').checked){$('#unwritten').checked=false;const all=list();$('#unwritten').checked=true;
  const j=all.indexOf(current);if(j>=0){const seq=delta>0?all.slice(j+1):all.slice(0,j).reverse();const c=seq.find(x=>!data[x]);if(c){page=Math.floor(a.indexOf(c)/PAGE);select(c);return}return toast('已到当前列表边界')}}
  let c=a[i+delta];if(c){page=Math.floor((i+delta)/PAGE);select(c)}else toast(delta>0?'已到当前列表末尾':'已到当前列表开头')}
-$('#next').onclick=async()=>{if(drawing)return;await saveChain;if(failedWrites.size)return toast('保存失败，请立即完整备份');move(1)};$('#previous').onclick=()=>move(-1);
+$('#next').onclick=async()=>{
+ if(drawing)return toast('请先抬笔，再切换到下一字');
+ const prior=current,book=bookId;
+ const notice=setTimeout(()=>toast('正在保存，请稍候'),1000);
+ try{await saveChain}finally{clearTimeout(notice)}
+ if(current!==prior||book!==bookId||drawing)return;
+ if(failedWrites.size)return toast('保存失败，请立即完整备份');move(1)};$('#previous').onclick=()=>move(-1);
 $('#guide').onclick=()=>{guide=!guide;$('#guide').classList.toggle('active',guide);draw()};$('#reference').onclick=()=>{reference=!reference;$('#reference').classList.toggle('active',reference);draw()};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(drawing||importing||switching)return;const prior=tab;tab=b.dataset.tab;$('#symbolGroup').hidden=tab!=='special';page=0;requestAnimationFrame(()=>setCanvasZoom(Number($('#canvasZoom').value)));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));if(tab==='parts')return resumeParts(false);if(tab==='match')return resumeMatch(false);if(prior==='parts'){ $('#search').value='';return select(list()[0]||'永') }if(prior==='match')$('#search').value='';renderLibrary()});$('#search').oninput=()=>{page=0;renderLibrary()};$('#unwritten').onchange=()=>{page=0;renderLibrary()};$('#prevPage').onclick=()=>{page--;renderLibrary()};$('#nextPage').onclick=()=>{page++;renderLibrary()};
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
@@ -1096,7 +1158,7 @@ $('#help').onclick=()=>{modal('使用说明','');$('#dialog').classList.add('hel
 ['部件采集',['按例字中的位置只写指定偏旁，绿色框仅作提示。左月指肉月旁，左足写足字旁，上竹写竹字头。每项可再写一种。完整 JSON 包含所有整字和部件，兼容 JSON 仅导出整字。']],['匹配字库',['在字库中选择「匹配字库」，包含基础匹配 300 字、偏旁补采 32 字和样张补写 32 字。可分组书写，导出匹配 JSON 会合并全部已写组。每字至少一种写法即可，建议关闭参考字，按日常习惯书写。','进度按当前字库中有笔迹的字计算，切换到匹配字库会定位首个未录字。组内全部录完后，上一字和下一字会依序循环检查。「导出匹配 JSON」只包含这组字的所有已录写法、原始采样和曲线，未完成也可导出。']],
 ['6. 多写法与排版',['点击「再写一种」保留上个版本。清空后可撤销，空版本不会参与排版。动态排版采用真实写法轮换和整字微调，导出前需补齐缺字。连写样本独立保存，未用于训练。']]
 ];const content=$('#dialogContent');for(const [title,items] of sections){const section=document.createElement('section'),h=document.createElement('h3'),ul=document.createElement('ul');h.textContent=title;section.append(h);for(const text of items){const li=document.createElement('li');li.textContent=text;ul.append(li)}section.append(ul);content.append(section)}content.scrollTop=0};
-window.addEventListener('keydown',e=>{if($('main').offsetParent===null||e.target.matches('input,textarea')||$('#dialog').open)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?$('#redo'):$('#undo')).click()}});
+window.addEventListener('keydown',e=>{if($('main').offsetParent===null||e.target.matches('input,textarea')||document.querySelector('dialog[open]'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?$('#redo'):$('#undo')).click()}});
 async function start(){try{db=await new Promise((resolve,reject)=>{let r=indexedDB.open('shizi-write-pages-v1',2);r.onupgradeneeded=()=>{let d=r.result,t=r.transaction;if(!d.objectStoreNames.contains('glyphs'))d.createObjectStore('glyphs');d.createObjectStore('bookGlyphs');const bs=d.createObjectStore('books',{keyPath:'id'});bs.put({id:'original',name:'我的字库 1',extras:[]});d.createObjectStore('prefs').put('original','active');let cursor=t.objectStore('glyphs').openCursor();cursor.onsuccess=()=>{let c=cursor.result;if(c){t.objectStore('bookGlyphs').put(c.value,['original',c.key]);c.continue()}}};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>{$('#bootText').textContent='字库正在被其他拾字页面占用。请先在旧页面备份，完成后再关闭旧页面。'}});db.onversionchange=()=>{db.close();toast('字库版本已更新，请刷新页面')};books=await new Promise((resolve,reject)=>{let r=db.transaction('books').objectStore('books').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});let id=await new Promise(resolve=>{let r=db.transaction('prefs').objectStore('prefs').get('active');r.onsuccess=()=>resolve(r.result)});await loadBook(books.some(b=>b.id===id)?id:books[0].id);await initReferenceData();document.getElementById('bootNotice')?.remove();requestAnimationFrame(()=>setCanvasZoom(Number($('#canvasZoom').value)))}catch(e){$('#storage').textContent='本机存储不可用';$('#bootText').textContent='无法打开本机字库，当前页面不能安全保存笔迹。请用普通模式的 Safari 打开网页地址。'+(e?.message||'')}}start();
 
 $('#symbolGroup').onchange=()=>{page=0;renderLibrary()};
