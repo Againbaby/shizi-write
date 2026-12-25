@@ -417,7 +417,7 @@ function initStability(){
  control.onchange=()=>{try{localStorage.setItem('shizi.touchStability',control.value)}catch{}};
  for(const name of ['touchmove','gesturestart','gesturechange','contextmenu']){
   document.addEventListener(name,e=>{
-   if(!writingPane()||document.querySelector('dialog[open]')||!e.cancelable)return;
+   if((!writingPane()&&!(appleTouch&&e.target===canvas))||document.querySelector('dialog[open]')||!e.cancelable)return;
    if(drawing||e.target===canvas||e.target.closest?.('.canvas-viewport'))e.preventDefault();
   },{capture:true,passive:false})
  }
@@ -1002,6 +1002,19 @@ function presentJSON(name,text,project,forcePanel=false){
   panel.showModal();
 }
 </script><script>'use strict';
+// Safari before 15.4 lacks Array.at, including on the very first raw sample.
+if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{
+ configurable:true,writable:true,value:function(index){
+  const i=Math.trunc(Number(index))||0;
+  return this[i<0?this.length+i:i]
+ }
+});
+function captureInkPointer(e){
+ if(e.pointerId<0)return;
+ try{canvas.setPointerCapture(e.pointerId)}catch{
+  // The pointer may already be implicitly captured, or unavailable on WebKit.
+ }
+}
 const $=s=>document.querySelector(s),canvas=$('#canvas'),ctx=canvas.getContext('2d');
 let bookId='original',books=[],importing=false,switching=false;
 let db,data=Object.create(null),extras=[],current='永',paths=[],redo=[],tab='match',page=0,guide=true,reference=true,drawing=false,activePointer=null,playing=false,playToken=0,saveChain=Promise.resolve();
@@ -1023,13 +1036,42 @@ function stroke(p,n=p.length){const ns=penCurves[paths.indexOf(p)];if(ns&&n===p.
 function drawBase(){ctx.clearRect(0,0,600,600);if(isPart(current)&&!traceMode)partGuide();else renderReference();if(guide&&(!isPart(current)||traceMode)){ctx.strokeStyle='#dfe7dc';ctx.lineWidth=1;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(300,0);ctx.lineTo(300,600);ctx.moveTo(0,300);ctx.lineTo(600,300);ctx.moveTo(0,0);ctx.lineTo(600,600);ctx.moveTo(600,0);ctx.lineTo(0,600);ctx.stroke();ctx.setLineDash([]);const box=referenceBox(current);if(!traceMode){ctx.strokeStyle='#ce9b70';ctx.setLineDash([5,5]);ctx.strokeRect(box.x,box.y,box.w,box.h);ctx.setLineDash([])}}ctx.strokeStyle='#285544';ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round'}
 function draw(){drawBase();paths.forEach(p=>stroke(p));drawPenOverlay()}
 function point(e){const r=strokeFrame||canvas.getBoundingClientRect();return [Math.round(Math.max(0,Math.min(600,(e.clientX-r.left)*600/r.width))*100)/100,Math.round(Math.max(0,Math.min(600,(e.clientY-r.top)*600/r.height))*100)/100]}
-canvas.onpointerdown=e=>{if(handleViewportPan(e))return;if(handleImagePointer(e))return;if(handlePenPointer(e))return;if(drawing||importing||switching||curveLoading||!db||e.button>0)return;e.preventDefault();stopPlayback();beginTouchStroke(e);strokeFrame=canvas.getBoundingClientRect();pushEdit();drawing=true;activePointer=e.pointerId;canvas.setPointerCapture(e.pointerId);raw[paths.length]=newStroke(e);recordPoint(raw[paths.length],e,point(e));paths.push(point(e));redo=[];draw();updateTools()};
+canvas.onpointerdown=e=>{if(handleViewportPan(e))return;if(handleImagePointer(e))return;if(handlePenPointer(e))return;if(drawing||importing||switching||curveLoading||!db||e.button>0)return;e.preventDefault();stopPlayback();beginTouchStroke(e);strokeFrame=canvas.getBoundingClientRect();pushEdit();const first=point(e),sample=newStroke(e);recordPoint(sample,e,first);raw[paths.length]=sample;paths.push(first);drawing=true;activePointer=e.pointerId;captureInkPointer(e);redo=[];draw();updateTools()};
 canvas.onpointermove=e=>{if(handleViewportPan(e))return;if(handleImagePointer(e))return;if(handlePenPointer(e))return;if(!drawing||e.pointerId!==activePointer)return;const samples=e.getCoalescedEvents?.();for(const v of samples?.length?samples:[e]){let p=point(v),s=paths.at(-1);recordPoint(raw.at(-1),v,p);if(Math.hypot(p[0]-s.at(-2),p[1]-s.at(-1))>=.3)s.push(...p)}scheduleDraw()};
 function finish(e){if(handleViewportPan(e))return;if(handleImagePointer(e))return;if(handlePenPointer(e))return;if(!drawing||e.pointerId!==activePointer)return;drawing=false;activePointer=null;if(discardAccidentalTouch(e)){strokeFrame=null;queueInkFit();draw();updateTools();return}if(e.type==='pointerup'){
  const p=point(e),s=paths.at(-1);recordPoint(raw.at(-1),e,p);
  if(Math.hypot(p[0]-s.at(-2),p[1]-s.at(-1))>=.3)s.push(...p)
 }finishStroke(raw.at(-1),e);strokeFrame=null;queueInkFit();finishSmooth();draw();commit()}
 canvas.onpointerup=finish;canvas.onpointercancel=finish;canvas.onlostpointercapture=finish;
+// Finish strokes outside the canvas even when explicit capture failed.
+for(const name of ['pointermove','pointerup','pointercancel']){
+ window.addEventListener(name,e=>{
+  if(e.target===canvas||!drawing||e.pointerId!==activePointer)return;
+  if(name==='pointermove')canvas.onpointermove(e);else finish(e)
+ },true)
+}
+window.addEventListener('pagehide',()=>{
+ if(drawing)finish({type:'pointercancel',pointerId:activePointer,timeStamp:performance.now()})
+});
+// WebKit can deliver only TouchEvents. Use one stream per stroke, including
+// when iPadOS requests a desktop website. Native pointer IDs are nonnegative.
+for(const phase of ['start','move','end','cancel']){
+ canvas.addEventListener('touch'+phase,e=>{
+  if(toolMode!=='free'||canvasPan||movingImage)return;
+  if(e.cancelable)e.preventDefault();
+  if(phase==='start'&&drawing)return;
+  const type={start:'pointerdown',move:'pointermove',end:'pointerup',cancel:'pointercancel'}[phase];
+  for(let i=0;i<e.changedTouches.length;i++){
+   const t=e.changedTouches[i],id=-1-t.identifier;
+   if(phase!=='start'&&id!==activePointer)continue;
+   canvas['on'+type]({type,pointerId:id,pointerType:t.touchType==='stylus'?'pen':'touch',
+    button:0,clientX:t.clientX,clientY:t.clientY,timeStamp:e.timeStamp,
+    pressure:t.force,preventDefault(){}});
+   break
+  }
+ },{passive:false})
+}
+
 function stopPlayback(){playing=false;playToken++;updateTools()}
 $('#play').onclick=playback;
 $('#undo').onclick=undoEdit;$('#redo').onclick=redoEdit;$('#clear').onclick=()=>{if(!paths.length)return;modal('清空当前写法？','只清空“'+current+'”的书写路径。其他字不会受影响。',()=>{stopPlayback();pushEdit();redo=[];paths=[];raw=[];penCurves={};activeCurve=null;selectedNode=null;draw();commit();updatePenUI()})};

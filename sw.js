@@ -1,4 +1,4 @@
-const CACHE='shizi-write-477071a5a38162';
+const CACHE='shizi-write-b1c76fbca3059e';
 const FILES=['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const addr=s=>new URL(s,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
