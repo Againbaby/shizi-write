@@ -1,4 +1,4 @@
-const CACHE='shizi-write-afa2d09074db89';
+const CACHE='shizi-write-f6336048e6a23c';
 const FILES=['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const addr=s=>new URL(s,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -21,6 +21,14 @@ self.addEventListener('fetch',e=>{
  })());return}
  const entry=(key===addr('./')||key===addr('write.html'))?'index.html':FILES.find(k=>key===addr(k));
  if(entry)e.respondWith((async()=>{
-  const c=await caches.open(CACHE);return await c.match(addr(entry))||fetch(e.request);
+  const c=await caches.open(CACHE);
+  const saved=await c.match(addr(entry));
+  if(entry==='index.html'&&e.request.mode==='navigate'&&saved){
+   try{
+    const live=await Promise.race([fetch(e.request,{cache:'no-store'}),new Promise(done=>setTimeout(()=>done(null),2500))]);
+    if(live&&live.ok&&!live.redirected&&(await live.clone().text()).includes('id="offlineInfo"'))return live;
+   }catch{}
+  }
+  return saved||fetch(e.request);
  })())
 });
