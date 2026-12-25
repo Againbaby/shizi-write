@@ -1,4 +1,4 @@
-const CACHE='shizi-write-187c6b6a1c24fa';
+const CACHE='shizi-write-afa2d09074db89';
 const FILES=['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const addr=s=>new URL(s,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -19,7 +19,7 @@ self.addEventListener('fetch',e=>{
   let c=await caches.open(CACHE);
   return new Response((await c.match(addr('index.html')))?'cached':'missing',{headers:{'Cache-Control':'no-store'}})
  })());return}
- const entry=key===addr('./')?'index.html':FILES.find(k=>key===addr(k));
+ const entry=(key===addr('./')||key===addr('write.html'))?'index.html':FILES.find(k=>key===addr(k));
  if(entry)e.respondWith((async()=>{
   const c=await caches.open(CACHE);return await c.match(addr(entry))||fetch(e.request);
  })())
