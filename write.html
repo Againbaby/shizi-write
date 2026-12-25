@@ -14,9 +14,9 @@
 
 dialog.help-dialog[open]{display:flex;flex-direction:column;width:min(94vw,640px);max-height:85vh;max-height:85dvh;padding:0;overflow:hidden}dialog.help-dialog>h2{padding:20px 22px 15px;margin:0;border-bottom:1px solid var(--line);flex-shrink:0}dialog.help-dialog #dialogContent{margin:0;padding:4px 22px 18px;overflow-y:auto;min-height:0;overscroll-behavior:contain}dialog.help-dialog section{padding:14px 0;border-bottom:1px solid #edf2eb}dialog.help-dialog section:last-child{border-bottom:0}dialog.help-dialog h3{font-size:15px;margin:0 0 9px;color:var(--green)}dialog.help-dialog ul{margin:0;padding-left:20px}dialog.help-dialog li{margin:7px 0;line-height:1.8;font-size:13px}dialog.help-dialog .dialog-buttons{padding:12px 22px max(12px,env(safe-area-inset-bottom));margin:0;border-top:1px solid var(--line);background:white;flex-shrink:0}dialog.help-dialog .dialog-buttons button{min-height:44px}dialog.help-dialog #cancelDialog[hidden]{display:none}@media(max-width:850px){dialog.help-dialog>h2{padding:16px 18px 12px;font-size:19px}dialog.help-dialog #dialogContent{padding:0 18px 12px}dialog.help-dialog li{font-size:14px}dialog.help-dialog h3{font-size:15px}.help-dialog .dialog-buttons{padding-left:18px;padding-right:18px}}
 
-.glyph-adjust{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:#f7faf5;display:flex;flex-direction:column;gap:9px}.adjust-actions{display:flex;gap:8px}.adjust-actions button{font-size:12px;padding:8px 12px}.glyph-adjust label{font-size:12px;display:flex;align-items:center;gap:7px}.glyph-adjust input{accent-color:var(--green)}.glyph-adjust p{font-size:11px;line-height:1.7;margin:0}@media(max-width:1050px){body[data-pane="settings"] .glyph-adjust{display:none}.glyph-adjust label{font-size:13px;line-height:1.6}.glyph-adjust input{width:18px;height:18px;flex-shrink:0}.adjust-actions{display:grid;grid-template-columns:1fr 1fr}.adjust-actions button{min-height:44px;font-size:13px}.glyph-adjust p{font-size:12px}}
+.glyph-adjust{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:#f7faf5;display:flex;flex-direction:column;gap:9px}.adjust-actions{display:flex;gap:8px}.adjust-actions button{font-size:12px;padding:8px 12px}.glyph-adjust label{font-size:12px;display:flex;align-items:center;gap:7px}.glyph-adjust input{accent-color:var(--green)}.glyph-adjust p{font-size:11px;line-height:1.7;margin:0}@media(max-width:1050px), (pointer:coarse){body[data-pane="settings"] .glyph-adjust{display:none}.glyph-adjust label{font-size:13px;line-height:1.6}.glyph-adjust input{width:18px;height:18px;flex-shrink:0}.adjust-actions{display:grid;grid-template-columns:1fr 1fr}.adjust-actions button{min-height:44px;font-size:13px}.glyph-adjust p{font-size:12px}}
 
-.quality-options{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:12px}.quality-options label{display:flex;align-items:center;gap:7px}.quality-options select{padding:7px;font-size:12px}@media(max-width:1050px){body[data-pane="settings"] .quality-options{display:none}.quality-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quality-options label{flex-direction:column;align-items:stretch;font-size:12px}.quality-options select{font-size:16px;min-height:42px}}
+.quality-options{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:12px}.quality-options label{display:flex;align-items:center;gap:7px}.quality-options select{padding:7px;font-size:12px}@media(max-width:1050px), (pointer:coarse){body[data-pane="settings"] .quality-options{display:none}.quality-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quality-options label{flex-direction:column;align-items:stretch;font-size:12px}.quality-options select{font-size:16px;min-height:42px}}
 
 dialog:not([open]){display:none!important}
 .ink-dialog-layer{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:100000;background:#173e3266;display:flex;align-items:center;justify-content:center}
@@ -33,7 +33,7 @@ dialog:not([open]){display:none!important}
 #clearCard button{min-height:46px;font-size:15px;padding:8px 4px;touch-action:manipulation}
 #clearYes{background:#ab412e;border-color:#ab412e;color:white}
 </style><style>.mobile-nav,#settingsDone{display:none}.independent-handle{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}.independent-handle input{accent-color:var(--green)}canvas.pan-canvas{cursor:grab!important}.canvas-viewport{scrollbar-gutter:stable}#toast{max-width:calc(100vw - 24px);text-align:center}button,input,select{ -webkit-tap-highlight-color:transparent}
-@media(max-width:1050px){
+@media(max-width:1050px), (pointer:coarse){
  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}header{padding:14px 14px 10px;gap:10px}.brand{gap:10px}.logo{width:40px;height:40px;font-size:25px;border-radius:11px}h1{font-size:23px}h1 small{display:inline;font-size:12px;margin-left:8px}.brand p{display:none}.head-actions{gap:8px;justify-content:flex-start}.head-actions span{margin-right:auto;font-size:11px}.head-actions button{font-size:12px;min-height:40px;padding:8px 12px}
  .mobile-nav{display:block;position:sticky;top:0;z-index:5;background:#f0f5f1f5;border-bottom:1px solid var(--line);padding:8px 14px 10px;backdrop-filter:blur(10px)}.mobile-context{display:flex;gap:10px;align-items:center;margin-bottom:7px;min-width:0}.mobile-context b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%}.mobile-context span{font-size:11px;color:var(--muted)}.mobile-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.mobile-tabs button{min-height:44px;padding:8px;font-size:14px}
  main{padding:12px 10px 0;display:block}.panel{border-radius:12px}.work,.editor,.library{min-width:0}.editor{padding:14px 10px}.editor-head{align-items:center;gap:8px}.eyebrow{display:none}.editor-head h2{font-size:13px;margin:0;max-width:100%;overflow-wrap:anywhere}.editor-head b{font-size:20px}.editor-head h2 span{display:block;margin:4px 0 0;font-size:10px}.switch{gap:5px;flex-shrink:0}.switch button{font-size:12px;padding:8px;min-height:40px}
@@ -44,7 +44,7 @@ dialog:not([open]){display:none!important}
  .library{padding:16px 12px}.panel-title h2{font-size:18px}.grid{grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px;min-height:0}.glyph{min-height:44px;font-size:24px}.library-actions button,.pager button,.tabs button{min-height:44px}.search input,select,#bookName,#dialogContent textarea{font-size:16px}.book-controls select{min-height:44px}.book-controls button{min-height:44px;padding:9px}.tabs button{font-size:13px}.filter input{width:17px;height:17px;vertical-align:middle}.filter{align-items:center;min-height:30px}dialog{max-height:85dvh;overflow:auto;padding:20px}.dialog-buttons button{min-height:44px;flex:1}.dialog-buttons{gap:10px}footer{padding:20px 16px calc(20px + env(safe-area-inset-bottom));font-size:10px}
 }
 @media(max-width:360px){.head-actions span{font-size:10px}.head-actions button{padding:8px}.editor-head{flex-wrap:wrap}.switch{margin-left:auto}.zoom-control input{width:60px}.pen-toolbar{gap:6px}.grid{gap:6px}.reference-actions{grid-template-columns:1fr}.reference-sliders{gap:12px 8px}h1 small{font-size:11px}}
-@media(max-width:1050px) and (orientation:landscape) and (max-height:500px){header{display:none}.mobile-nav{padding-top:5px;padding-bottom:6px;display:flex;align-items:center;gap:14px}.mobile-context{margin:0;max-width:30%;flex:1}.mobile-tabs{flex:2;gap:6px}.mobile-tabs button{min-height:38px;font-size:12px;padding:6px}.canvas-viewport{max-height:70dvh}.pen-toolbar p{display:none}.editor-head h2 span{display:inline;margin-left:8px}.pen-toolbar{gap:6px}.pen-mode{width:auto;flex:1}.pen-mode button{min-height:38px}.zoom-control{margin-left:0}#panCanvas{min-height:38px}.editor{padding-top:10px}}
+@media(max-width:1050px) and (orientation:landscape) and (max-height:500px), (pointer:coarse) and (orientation:landscape) and (max-height:500px){header{display:none}.mobile-nav{padding-top:5px;padding-bottom:6px;display:flex;align-items:center;gap:14px}.mobile-context{margin:0;max-width:30%;flex:1}.mobile-tabs{flex:2;gap:6px}.mobile-tabs button{min-height:38px;font-size:12px;padding:6px}.canvas-viewport{max-height:70dvh}.pen-toolbar p{display:none}.editor-head h2 span{display:inline;margin-left:8px}.pen-toolbar{gap:6px}.pen-mode{width:auto;flex:1}.pen-mode button{min-height:38px}.zoom-control{margin-left:0}#panCanvas{min-height:38px}.editor{padding-top:10px}}
 button,summary,label,input,select{touch-action:manipulation}
 </style>
 <style>/* Studio workspace */
@@ -96,7 +96,7 @@ progress::-webkit-progress-bar{background:#edf1ef;border-radius:5px}progress::-w
 #paper{background:#eef2f1;min-height:55vh;padding:4%;margin-top:16px;max-height:72vh;overflow:auto;border-radius:9px}
 #paper svg{width:100%;height:auto;background:white;box-shadow:0 3px 15px #183c3210;display:block}
 #paper p{text-align:center;padding:18vh 0}
-@media(max-width:1050px){
+@media(max-width:1050px), (pointer:coarse){
  header{padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px}.head-actions{width:auto;margin-left:auto;gap:5px}
  .head-actions button{padding:6px 9px;min-height:36px}.brand{gap:6px}.logo{width:32px;height:32px}h1{font-size:19px}h1 small,#storage{display:none}
  #modes{order:3;width:100%}#modes button{flex:1;font-size:13px;padding:9px 2px}
@@ -116,7 +116,7 @@ progress::-webkit-progress-bar{background:#edf1ef;border-radius:5px}progress::-w
 #thumbs svg{display:block;width:46px;height:46px}
 #suggest{margin-top:9px;width:100%}
 #storage{font-size:11px}
-@media(max-width:1050px){
+@media(max-width:1050px), (pointer:coarse){
  body[data-pane=settings] #thumbs{display:none}
  #toast{bottom:auto;top:8px;white-space:normal;width:max-content}
  #storage{display:block;font-size:10px}
@@ -135,7 +135,7 @@ progress::-webkit-progress-bar{background:#edf1ef;border-radius:5px}progress::-w
 #matchBar{margin:10px 0 0;border-top:1px solid var(--line);padding-top:10px}
 body:has(#matchPanel:not([hidden])) .grid{max-height:max(210px,calc(100dvh - 595px))}
 body:has(#matchPanel:not([hidden])) .canvas-viewport{max-height:calc(100dvh - 390px)}
-@media(max-width:1050px){
+@media(max-width:1050px), (pointer:coarse){
  body[data-pane=settings] #matchBar{display:none}
  body:has(#matchPanel:not([hidden])) .grid{max-height:42dvh}
  body:has(#matchPanel:not([hidden])) .canvas-viewport{max-height:65dvh}
@@ -157,7 +157,7 @@ body:has(#matchPanel:not([hidden])) .canvas-viewport{max-height:calc(100dvh - 39
 body:has(#partPanel:not([hidden])) .grid{max-height:max(198px,calc(100dvh - 618px))}
 body:has(#partPanel:not([hidden])) .canvas-tip{display:none}
 body:has(#partPanel:not([hidden])) .editor-head b{white-space:nowrap}
-@media(max-width:1050px){
+@media(max-width:1050px), (pointer:coarse){
  body:has(#partPanel:not([hidden])) .grid{max-height:44dvh}
  #partPanel button{min-height:40px}
  body:has(#partPanel:not([hidden])) .editor-head h2{font-size:0}
@@ -165,7 +165,7 @@ body:has(#partPanel:not([hidden])) .editor-head b{white-space:nowrap}
 }
 
 </style><style>#lockInk,#backToInk{display:none}
-@media(max-width:1050px){
+@media(max-width:1050px), (pointer:coarse){
  .mobile-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
  .mobile-tabs button{padding:6px 1px;white-space:nowrap}
  body[data-pane=tools] :is(.library,.canvas-viewport,.tools,.savebar,.reference-panel,.editor-head,#matchBar,#versions){display:none}
@@ -214,13 +214,13 @@ body:has(#partPanel:not([hidden])) .editor-head b{white-space:nowrap}
  body.ink-locked .canvas-tip{display:none}
  body[data-pane=write] #toast{top:6px;bottom:auto}
 }
-@media(max-width:1050px){
+@media(max-width:1050px), (pointer:coarse){
  html.ink-short body[data-pane=write]:not([data-mode=lines],[data-mode=typeset]) header{display:none}
  html.ink-short body[data-pane=write] .editor{gap:4px;padding:6px 8px}
  html.ink-short body[data-pane=write] .mobile-tabs button{min-height:34px}
  html.ink-short body[data-pane=write] .canvas-tip{display:none}
 }
-@media(max-width:1050px) and (max-height:510px) and (orientation:landscape){
+@media(max-width:1050px) and (max-height:510px) and (orientation:landscape), (pointer:coarse) and (max-height:510px) and (orientation:landscape), (pointer:coarse) and (min-width:960px) and (orientation:landscape){
  body[data-pane=write] .editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,43%);grid-template-rows:auto auto auto 1fr auto;column-gap:10px}
  body[data-pane=write] .editor .canvas-viewport{grid-column:1;grid-row:1/-1;height:100%}
  body[data-pane=write] .editor>:not(.canvas-viewport){grid-column:2}
@@ -234,7 +234,7 @@ body:has(#partPanel:not([hidden])) .editor-head b{white-space:nowrap}
 
 
 
-@media(max-width:1050px){
+@media(max-width:1050px), (pointer:coarse){
  html.ink-page{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;overflow-anchor:none}
  html.ink-page body[data-pane=write]:not([data-mode=lines],[data-mode=typeset]){
   position:fixed;inset:0 0 auto 0;width:100%;height:var(--ink-height,100svh);overflow:hidden;touch-action:manipulation
@@ -253,7 +253,7 @@ body:has(#partPanel:not([hidden])) .editor-head b{white-space:nowrap}
 }
 
 
-@media(max-width:1050px) and (orientation:portrait){
+@media(max-width:1050px) and (orientation:portrait), (pointer:coarse) and (orientation:portrait){
  html.ink-ios.ink-page body[data-pane=write] .editor .canvas-viewport{flex:0 1 auto;height:min(calc(96vw - 16px),608px);max-height:none}
  html.ink-ios.ink-page body[data-pane=write] .editor .canvas-wrap{margin:2px auto auto}
  html.ink-ios.ink-page body[data-pane=write] .editor{gap:6px}
@@ -269,12 +269,19 @@ body:has(#partPanel:not([hidden])) .editor-head b{white-space:nowrap}
 #jsonDelivery summary{padding:10px 0;cursor:pointer}
 #deliveryText{width:100%;box-sizing:border-box;height:128px;font:16px monospace;white-space:pre;user-select:text;-webkit-user-select:text;touch-action:pan-y pan-x}
 
-@media(max-width:1050px){
+@media(max-width:1050px), (pointer:coarse){
  html.ink-page body[data-pane=write] .editor .canvas-viewport{min-height:118px}
  html.ink-page body[data-pane=write] .canvas-viewport .canvas-wrap{height:auto}
  html.ink-page #canvas{height:auto;width:100%;touch-action:none}
 }
 #bootNotice p{font-size:15px;line-height:1.75}
+
+@media (pointer:coarse) and (min-width:960px) and (orientation:landscape){
+ html.ink-page body[data-pane=write] .editor{grid-template-columns:minmax(0,1fr) minmax(340px,36%);column-gap:20px;padding:14px}
+ html.ink-page body[data-pane=write] .editor .canvas-viewport{align-self:stretch;min-height:0;max-height:none!important}
+ html.ink-page body[data-pane=write] .tools button{min-height:46px}
+ html.ink-page body[data-pane=write] .savebar button{min-height:50px}
+}
 </style><body><section id="bootNotice" style="position:fixed;inset:0;z-index:99999;background:#f2f5f4;padding:12vh 7vw;overflow:auto"><div style="background:#fff;max-width:480px;margin:auto;border:1px solid #dce5e1;border-radius:16px;padding:22px"><h2>拾字 · 手机录入</h2><p id="bootText">正在打开字库。如果一直停在这里，当前应用可能只支持文件预览，无法运行书写工具。</p><p>微信里无法操作时，请点右上角 ··· 选择在浏览器打开，或将网页地址粘贴到 Safari。</p><p>已有笔迹请留在原来的录入页面备份，不要清理缓存。</p></div></section><header><div class="brand"><span class="logo"><svg viewBox="0 0 40 40" width="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 28Q14 11 21 8C26 6 10 34 17 30S28 14 30 17S21 30 34 25"/><circle cx="30" cy="9" r="2" fill="#f6bc82" stroke="none"/></svg></span><div><h1>拾字 <small>工作室</small></h1><p>离线录入 · 数据保存在当前浏览器</p></div></div><nav id="modes"><button id="capture" class="active">单字采集</button><button id="lines">连续书写</button><button id="typeset">动态排版</button></nav><div class="head-actions"><span id="netState">正在准备离线</span><span id="storage">本机自动保存</span><button id="help">使用说明</button><button id="backup" class="primary">完整备份 ↓</button></div></header><nav class="mobile-nav" aria-label="工作区切换"><div class="mobile-context"><b id="mobileCurrent">永</b><span id="mobileCount">本机保存</span></div><div class="mobile-tabs"><button data-pane="write" class="active">书写</button><button data-pane="library">字库</button><button data-pane="settings">参照设置</button><button data-pane="tools">工具</button></div></nav>
 <main><aside class="panel library"><div id="offlineInfo">直接书写即可，无需安装。笔迹保存在当前浏览器，离开前请导出完整备份。</div><div class="panel-title"><h2>我的字库</h2><span id="count"></span></div><div class="book-controls"><label for="bookSelect">当前字库</label><div><select id="bookSelect" aria-label="切换字库"></select><button id="newBook">＋ 新建</button></div><small>每套字库独立自动保存，JSON 备份需手动下载。</small></div><progress id="progress" max="3755" value="0"></progress><div class="search"><input id="search" placeholder="搜索字符，如：永、A、？" aria-label="搜索字符"></div><div class="tabs" role="tablist"><button data-tab="all">全部</button><button data-tab="common">常用字库</button><button data-tab="match" class="active">匹配字库</button><button data-tab="parts">部件采集</button><button data-tab="special">符号</button></div><section id="partPanel" hidden>
 <strong id="partCount"></strong><select id="partGroup" aria-label="部件分组"><option value="first">优先采集 · 24 项</option><option value="all">全部部件 · 80 项</option><option>左</option><option>右</option><option>上</option><option>下</option></select>
@@ -364,7 +371,8 @@ function setCanvasZoom(v){
 }
 </script><script>'use strict';
 let mobilePane='write',canvasPan=false,canvasPanDrag=null;
-const smallScreen=()=>matchMedia('(max-width:1050px)').matches;
+const inkMedia=matchMedia('(max-width:1050px), (pointer:coarse)');
+const smallScreen=()=>inkMedia.matches;
 function setMobilePane(pane,scroll=true){if(drawing)return;if(pane==='library'&&traceMode){exitTrace().then(()=>setMobilePane(pane,scroll));return}mobilePane=pane;document.body.dataset.pane=pane;fitWritingArea(true);for(const b of document.querySelectorAll('.mobile-nav [data-pane]')){const active=b.dataset.pane===pane;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}if(pane==='tools'&&traceMode)$('#backToInk').textContent='返回描摹';else $('#backToInk').textContent='返回书写';if(pane==='settings')$('.reference-panel').open=true;if(smallScreen()&&scroll)window.scrollTo({top:0,behavior:'instant'});requestAnimationFrame(()=>setCanvasZoom(Number($('#canvasZoom').value)))}
 function setCanvasPan(value){canvasPan=value;canvasPanDrag=null;$('#panCanvas').classList.toggle('active',value);$('#panCanvas').textContent=value?'正在移动 · 点此继续书写':'移动画布';canvas.classList.toggle('pan-canvas',value)}
 function handleViewportPan(e){if(!canvasPan)return false;e.preventDefault();const view=$('.canvas-viewport');if(e.type==='pointerdown'&&!canvasPanDrag){canvasPanDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop};canvas.setPointerCapture(e.pointerId)}else if(canvasPanDrag?.id===e.pointerId){if(e.type==='pointermove'){view.scrollLeft=canvasPanDrag.left+canvasPanDrag.x-e.clientX;view.scrollTop=canvasPanDrag.top+canvasPanDrag.y-e.clientY}else canvasPanDrag=null}return true}
@@ -379,7 +387,7 @@ function initMobileUI(){
    $('#lockInk').setAttribute('aria-pressed',String(locked));
    $('#penCursor').hidden=true;
  };
- for(const b of document.querySelectorAll('.mobile-nav [data-pane]'))b.onclick=()=>setMobilePane(b.dataset.pane);$('#settingsDone').onclick=()=>setMobilePane('write');$('#panCanvas').onclick=()=>{if(!drawing)setCanvasPan(!canvasPan)};const media=matchMedia('(max-width:1050px)'),resize=()=>{setMobilePane(mobilePane==="tools"?"write":mobilePane,false);updateMobileContext()};if(media.addEventListener)media.addEventListener('change',resize);else media.addListener(resize);setMobilePane('write',false);updateMobileContext()}
+ for(const b of document.querySelectorAll('.mobile-nav [data-pane]'))b.onclick=()=>setMobilePane(b.dataset.pane);$('#settingsDone').onclick=()=>setMobilePane('write');$('#panCanvas').onclick=()=>{if(!drawing)setCanvasPan(!canvasPan)};const media=inkMedia,resize=()=>{setMobilePane(mobilePane==="tools"?"write":mobilePane,false);updateMobileContext()};if(media.addEventListener)media.addEventListener('change',resize);else media.addListener(resize);setMobilePane('write',false);updateMobileContext()}
 
 // Activate touch buttons once on release, including browsers suppressing the post-drag click.
 let touchButton=null,lastTouchAction=null;
@@ -717,7 +725,7 @@ function initStudio(){
       $('#controls').before($('#thumbs'));$('#controls').append(...blocks);$('#inspector').append($('#outputs'))
     }
   }
-  position();matchMedia('(max-width:1050px)').addEventListener('change',position);
+  position();inkMedia.addEventListener('change',position);
   initLines();initLayout();initMatch();initParts()
 }
 </script><script>'use strict';
