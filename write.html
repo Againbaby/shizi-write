@@ -305,6 +305,23 @@ body:has(#partPanel:not([hidden])) .editor-head b{white-space:nowrap}
 
 .library .library-actions{padding:8px 0 0;border:0;gap:5px}
 .library .library-actions button{padding:7px 2px;font-size:12px}
+#matchStatus{flex:1;overflow-wrap:anywhere}
+#matchBar #quickMatch,#matchBar #quickGfont{flex:none;font-size:13px;font-weight:650;border-radius:9px;min-height:41px;white-space:nowrap;padding:7px 10px}
+#matchBar #quickGfont{color:#fff;background:#10634e;border:1px solid #09503e}
+#matchBar #quickMatch{color:#145740;background:#edf7f2;border:1px solid #9ccabb;box-shadow:none}
+#fontExport{width:min(92vw,416px);max-height:86vh;max-height:86dvh;overflow:auto;padding:22px;color:#1d4639}
+#fontExport h2{font-size:20px;margin:0}
+#fontExport p{font-size:14px;line-height:1.6;margin:10px 0 16px}
+#fontExport label{font-size:14px;font-weight:600}
+#gfOutputName{display:block;width:100%;font-size:16px;min-height:46px;margin-top:7px;border:1px solid #a8cabb;border-radius:9px;padding:10px}
+#fontHelp{color:#567068}
+#fontState{background:#edf7f2;padding:10px;border-radius:8px;overflow-wrap:anywhere}
+#fontActions{display:grid;grid-template-columns:1fr 1.45fr;gap:10px}
+#fontExport button,#fontDownload{min-height:46px;font-size:15px;font-weight:600;padding:10px 5px}
+#fontDownload{background:#10634e;color:white;text-align:center;text-decoration:none;border-radius:9px;line-height:26px}
+#fontShare{width:100%;margin-top:10px}
+#fontExport [hidden]{display:none!important}
+@media(max-width:380px),(max-height:510px){#matchBar #quickMatch,#matchBar #quickGfont{padding:6px;font-size:12px}#matchStatus{font-size:11px}}
 </style><body><section id="bootNotice" style="position:fixed;inset:0;z-index:99999;background:#f2f5f4;padding:12vh 7vw;overflow:auto"><div style="background:#fff;max-width:480px;margin:auto;border:1px solid #dce5e1;border-radius:16px;padding:22px"><h2>拾字 · 手机录入</h2><p id="bootText">正在打开字库。如果一直停在这里，当前应用可能只支持文件预览，无法运行书写工具。</p><p>微信里无法操作时，请点右上角 ··· 选择在浏览器打开，或将网页地址粘贴到 Safari。</p><p>已有笔迹请留在原来的录入页面备份，不要清理缓存。</p></div></section><header><div class="brand"><span class="logo"><svg viewBox="0 0 40 40" width="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 28Q14 11 21 8C26 6 10 34 17 30S28 14 30 17S21 30 34 25"/><circle cx="30" cy="9" r="2" fill="#f6bc82" stroke="none"/></svg></span><div><h1>拾字 <small>工作室</small></h1><p>离线录入 · 数据保存在当前浏览器</p></div></div><nav id="modes"><button id="capture" class="active">单字采集</button><button id="lines">连续书写</button><button id="typeset">动态排版</button></nav><div class="head-actions"><span id="netState">正在准备离线</span><span id="storage">本机自动保存</span><button id="help">使用说明</button><button id="backup" class="primary">完整备份 ↓</button></div></header><nav class="mobile-nav" aria-label="工作区切换"><div class="mobile-context"><b id="mobileCurrent">永</b><span id="mobileCount">本机保存</span></div><div class="mobile-tabs"><button data-pane="write" class="active">书写</button><button data-pane="library">字库</button><button data-pane="settings">参照设置</button><button data-pane="tools">工具</button></div></nav>
 <main><aside class="panel library"><div id="offlineInfo">直接书写即可，无需安装。笔迹保存在当前浏览器，离开前请导出完整备份。</div><div class="panel-title"><h2>我的字库</h2><span id="count"></span></div><div class="book-controls"><label for="bookSelect">当前字库</label><div><select id="bookSelect" aria-label="切换字库"></select><button id="newBook">＋ 新建</button></div><small>每套字库独立自动保存，JSON 备份需手动下载。</small></div><div class="library-actions"><button id="import">导入 JSON</button><button id="libraryGfont">导入 GFont</button><button id="add">添加字符</button><input id="file" type="file" accept=".json,.txt,application/json,text/plain" hidden></div><progress id="progress" max="3755" value="0"></progress><div class="search"><input id="search" placeholder="搜索字符，如：永、A、？" aria-label="搜索字符"></div><div class="tabs" role="tablist"><button data-tab="all">全部</button><button data-tab="common">常用字库</button><button data-tab="match" class="active">匹配字库</button><button data-tab="parts">部件采集</button><button data-tab="special">符号</button></div><section id="partPanel" hidden>
 <strong id="partCount"></strong><select id="partGroup" aria-label="部件分组"><option value="first">优先采集 · 24 项</option><option value="all">全部部件 · 80 项</option><option>左</option><option>右</option><option>上</option><option>下</option></select>
@@ -314,7 +331,7 @@ body:has(#partPanel:not([hidden])) .editor-head b{white-space:nowrap}
 <option value="all">全部匹配字 · 364</option><option value="core">基础匹配 · 300</option><option value="parts">偏旁补采 · 32</option><option value="article">样张补写 · 32</option></select>
 <p id="groupNote"></p>
 <div><button id="resumeMatch">继续录入</button><button id="exportMatch">导出匹配 JSON</button></div></section><select id="symbolGroup" aria-label="特殊字符分类" hidden><option value="">全部特殊字符</option><option value="math">数学符号</option><option value="scripts">数字与英文上下标</option><option value="science">物理与化学符号</option><option value="engineering">工程与制图符号</option></select><div class="filter"><label><input id="unwritten" type="checkbox"> 只看未录入</label><span>● 已录入</span></div><div id="grid" class="grid"></div><div class="pager"><button id="prevPage">←</button><span id="page"></span><button id="nextPage">→</button></div></aside>
-<section class="work"><div class="panel editor"><div class="editor-head"><div><span class="eyebrow">手写工作台</span><h2>正在录入 <b id="current">永</b><span id="code"></span></h2></div><div class="switch"><button id="lockInk" aria-pressed="false">锁笔</button><button id="guide" class="active">米字格</button><button id="reference" class="active">参考字</button></div></div><details class="reference-panel"><summary>参照与描摹 <span>仅作底图，不会导出</span></summary><div id="fontControls"><div class="reference-actions"><button id="fontImport">导入参照字体</button><span id="fontName">系统楷体</span><button id="fontReset">恢复默认</button><input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden></div><div class="reference-sliders"><label>透明度 <output id="fontAlphaValue">28%</output><input id="fontAlpha" type="range" min="0" max="100" value="28"></label><label>字号 <output id="fontSizeValue">440</output><input id="fontSize" type="range" min="100" max="600" value="440"></label><label>横向位置 <output id="fontXValue">300</output><input id="fontX" type="range" min="0" max="600" value="300"></label><label>纵向位置 <output id="fontYValue">315</output><input id="fontY" type="range" min="0" max="600" value="315"></label></div><p class="reference-note">导入行书等字体后开启“参考字”临摹；缺字时浏览器可能显示系统替代字。字体仅在本机当前页面使用，刷新后需重新选择。</p></div><div class="reference-actions image-actions"><button id="imageImport">导入图片 · 新建描摹</button><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden><select id="traceSelect" aria-label="描摹项目"></select><button id="openTrace">打开项目</button><button id="traceImport">导入描摹 JSON</button><input id="traceFile" type="file" accept=".json" hidden><button id="exitTrace" hidden>返回字库录入</button></div><div id="imageControls" hidden><div class="reference-sliders"><label>底图透明度 <output id="imageAlphaValue">40%</output><input id="imageAlpha" type="range" min="0" max="100" value="40"></label><label>底图缩放 <output id="imageScaleValue">100%</output><input id="imageScale" type="range" min="10" max="500" value="100"></label><label>横向位置 <output id="imageXValue">300</output><input id="imageX" type="range" min="-600" max="1200" value="300"></label><label>纵向位置 <output id="imageYValue">300</output><input id="imageY" type="range" min="-600" max="1200" value="300"></label><label>旋转 <output id="imageRotationValue">0°</output><input id="imageRotation" type="range" min="-180" max="180" value="0"></label></div><div class="reference-actions"><button id="imageMove">移动底图</button><button id="imageFit">底图居中适配</button></div><p class="reference-note">默认直接描摹；移动底图模式不记录笔迹。整段签名可作为独立项目保存，导出SVG或描摹JSON。底图及笔迹仅保存在当前浏览器；导出不含底图。</p></div><button id="settingsDone" class="primary">返回画布开始书写 →</button></details><div class="pen-toolbar"><div class="pen-mode"><button data-tool="free" class="active">自由手写</button><button data-tool="pen">钢笔曲线</button><button data-tool="edit">编辑节点</button></div><button id="panCanvas">移动画布</button><label class="zoom-control">画布 <output id="zoomValue">100%</output><input id="canvasZoom" type="range" min="100" max="250" step="25" value="100" aria-label="画布缩放"></label><div id="penActions" hidden><button id="endPen">结束本笔 / Enter</button><button id="nodeCorner">尖角节点</button><button id="nodeSmooth">平滑节点</button><button id="nodeDelete">删除节点</button><label class="independent-handle"><input type="checkbox" id="independentHandles"> 独立手柄</label></div><p id="penHint"></p></div><div class="quality-options"><label>线条平滑 <select id="smoothLevel"><option value="0">关闭</option><option value="1" selected>轻度 · 保留转折</option><option value="2">较强</option></select></label><label>触笔防抖<select id="touchStability"><option value="0">关闭</option><option value="1">轻度</option><option value="2">加强</option></select></label><label>回放速度 <select id="playSpeed"><option value="100">慢速</option><option value="180" selected>正常 · 放慢</option><option value="320">较快</option></select></label></div><div id="matchBar" hidden><span id="matchStatus"></span><button class="primary" id="quickMatch" title="导出当前字库的全部已录字、部件和连写样本">↓ 导出 JSON</button></div><div id="versions"><select id="version" aria-label="当前写法"></select><button id="another">＋ 再写一种</button><span id="stats"></span></div><button id="backToInk" class="primary">返回书写</button><div class="canvas-viewport"><div class="canvas-wrap"><canvas id="canvas" width="600" height="600" aria-label="手写画布，支持触屏、手写笔和鼠标"></canvas><span id="penCursor" hidden></span><span class="canvas-tip">写好后点“保存并下一个”</span></div></div><div class="tools"><div><button id="undo">↶ 撤销</button><button id="redo">↷ 重做</button><button id="clear">清空重写</button></div><span id="strokes">0 笔</span><button id="play">▷ 路径回放</button></div><div class="savebar"><button id="previous">← 上一个</button><span id="saveState">尚未录入</span><button id="next" class="primary">保存并下一个 →</button></div><div class="glyph-adjust"><div class="adjust-actions"><button id="alignCurrent">一键对齐参考字</button><button id="cleanTaps">清理单点</button></div><label><input id="filterTouches" type="checkbox" checked> 防误触：忽略短暂轻触点</label><label><input id="alignExport" type="checkbox" checked> 兼容 JSON 和单字 SVG 对齐参考字</label><p>等比缩放，笔画不拉伸。自动对齐只影响导出文件，本机原始轨迹保留；取消勾选可导出原始坐标。刻意写点可轻划、按住片刻，或关闭防误触。</p></div></div>
+<section class="work"><div class="panel editor"><div class="editor-head"><div><span class="eyebrow">手写工作台</span><h2>正在录入 <b id="current">永</b><span id="code"></span></h2></div><div class="switch"><button id="lockInk" aria-pressed="false">锁笔</button><button id="guide" class="active">米字格</button><button id="reference" class="active">参考字</button></div></div><details class="reference-panel"><summary>参照与描摹 <span>仅作底图，不会导出</span></summary><div id="fontControls"><div class="reference-actions"><button id="fontImport">导入参照字体</button><span id="fontName">系统楷体</span><button id="fontReset">恢复默认</button><input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden></div><div class="reference-sliders"><label>透明度 <output id="fontAlphaValue">28%</output><input id="fontAlpha" type="range" min="0" max="100" value="28"></label><label>字号 <output id="fontSizeValue">440</output><input id="fontSize" type="range" min="100" max="600" value="440"></label><label>横向位置 <output id="fontXValue">300</output><input id="fontX" type="range" min="0" max="600" value="300"></label><label>纵向位置 <output id="fontYValue">315</output><input id="fontY" type="range" min="0" max="600" value="315"></label></div><p class="reference-note">导入行书等字体后开启“参考字”临摹；缺字时浏览器可能显示系统替代字。字体仅在本机当前页面使用，刷新后需重新选择。</p></div><div class="reference-actions image-actions"><button id="imageImport">导入图片 · 新建描摹</button><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden><select id="traceSelect" aria-label="描摹项目"></select><button id="openTrace">打开项目</button><button id="traceImport">导入描摹 JSON</button><input id="traceFile" type="file" accept=".json" hidden><button id="exitTrace" hidden>返回字库录入</button></div><div id="imageControls" hidden><div class="reference-sliders"><label>底图透明度 <output id="imageAlphaValue">40%</output><input id="imageAlpha" type="range" min="0" max="100" value="40"></label><label>底图缩放 <output id="imageScaleValue">100%</output><input id="imageScale" type="range" min="10" max="500" value="100"></label><label>横向位置 <output id="imageXValue">300</output><input id="imageX" type="range" min="-600" max="1200" value="300"></label><label>纵向位置 <output id="imageYValue">300</output><input id="imageY" type="range" min="-600" max="1200" value="300"></label><label>旋转 <output id="imageRotationValue">0°</output><input id="imageRotation" type="range" min="-180" max="180" value="0"></label></div><div class="reference-actions"><button id="imageMove">移动底图</button><button id="imageFit">底图居中适配</button></div><p class="reference-note">默认直接描摹；移动底图模式不记录笔迹。整段签名可作为独立项目保存，导出SVG或描摹JSON。底图及笔迹仅保存在当前浏览器；导出不含底图。</p></div><button id="settingsDone" class="primary">返回画布开始书写 →</button></details><div class="pen-toolbar"><div class="pen-mode"><button data-tool="free" class="active">自由手写</button><button data-tool="pen">钢笔曲线</button><button data-tool="edit">编辑节点</button></div><button id="panCanvas">移动画布</button><label class="zoom-control">画布 <output id="zoomValue">100%</output><input id="canvasZoom" type="range" min="100" max="250" step="25" value="100" aria-label="画布缩放"></label><div id="penActions" hidden><button id="endPen">结束本笔 / Enter</button><button id="nodeCorner">尖角节点</button><button id="nodeSmooth">平滑节点</button><button id="nodeDelete">删除节点</button><label class="independent-handle"><input type="checkbox" id="independentHandles"> 独立手柄</label></div><p id="penHint"></p></div><div class="quality-options"><label>线条平滑 <select id="smoothLevel"><option value="0">关闭</option><option value="1" selected>轻度 · 保留转折</option><option value="2">较强</option></select></label><label>触笔防抖<select id="touchStability"><option value="0">关闭</option><option value="1">轻度</option><option value="2">加强</option></select></label><label>回放速度 <select id="playSpeed"><option value="100">慢速</option><option value="180" selected>正常 · 放慢</option><option value="320">较快</option></select></label></div><div id="matchBar" hidden><span id="matchStatus"></span><button class="primary" id="quickMatch" title="导出当前字库的全部已录字、部件和连写样本">导出 JSON</button><button id="quickGfont">导出 GFont</button></div><div id="versions"><select id="version" aria-label="当前写法"></select><button id="another">＋ 再写一种</button><span id="stats"></span></div><button id="backToInk" class="primary">返回书写</button><div class="canvas-viewport"><div class="canvas-wrap"><canvas id="canvas" width="600" height="600" aria-label="手写画布，支持触屏、手写笔和鼠标"></canvas><span id="penCursor" hidden></span><span class="canvas-tip">写好后点“保存并下一个”</span></div></div><div class="tools"><div><button id="undo">↶ 撤销</button><button id="redo">↷ 重做</button><button id="clear">清空重写</button></div><span id="strokes">0 笔</span><button id="play">▷ 路径回放</button></div><div class="savebar"><button id="previous">← 上一个</button><span id="saveState">尚未录入</span><button id="next" class="primary">保存并下一个 →</button></div><div class="glyph-adjust"><div class="adjust-actions"><button id="alignCurrent">一键对齐参考字</button><button id="cleanTaps">清理单点</button></div><label><input id="filterTouches" type="checkbox" checked> 防误触：忽略短暂轻触点</label><label><input id="alignExport" type="checkbox" checked> 兼容 JSON 和单字 SVG 对齐参考字</label><p>等比缩放，笔画不拉伸。自动对齐只影响导出文件，本机原始轨迹保留；取消勾选可导出原始坐标。刻意写点可轻划、按住片刻，或关闭防误触。</p></div></div>
 <div class="panel bottom"><div><h3>真实笔迹，原样留存</h3><p>保留书写顺序与连笔路径。数据保存在当前浏览器，换设备前请备份。</p></div><button id="svg">导出当前 SVG</button></div></section><aside id="inspector" class="panel"><h2>书写设置</h2><div id="thumbs"></div><div id="controls"><div id="gfontTools"><div class="importPair"><button id="toolsJson">导入 JSON</button><button id="importGfont">导入 GFont</button></div><input id="gfontFile" type="file" hidden><p id="gfontNote" role="status"></p></div></div><div id="outputs"><button id="legacy">导出兼容 JSON</button></div></aside></main>
 <section id="linePage" class="page panel" hidden>
 <div class="row"><h2>连续书写</h2><select id="lineList" aria-label="连写样本"></select><button id="newLine">＋ 新样本</button></div>
@@ -951,7 +968,7 @@ function renderMatch(){
   const active=tab==='match',progress=$('#progress');
   $('#matchPanel').hidden=!active;
   $('#matchBar').hidden=traceMode;
-  $('#quickMatch').disabled=drawing;
+  $('#quickGfont').disabled=$('#quickMatch').disabled=drawing;
   renderParts();
   if(tab==='parts')return;
   progress.max=active?MATCH_CHARS.length:COMMON.length;
@@ -1003,6 +1020,7 @@ function advanceMatch(){
   toast('匹配字库已完成，可以导出匹配 JSON')
 }
 function initMatch(){
+$('#quickGfont').onclick=showFontExport;
 $('#matchGroup').onchange=()=>resumeMatch(false);
 $('#resumeMatch').onclick=()=>resumeMatch();
 $('#exportMatch').onclick=()=>exportBook(true);
@@ -1223,7 +1241,8 @@ const GFontReader=(()=>{
    if(j%200===0){progress(j,total);await new Promise(done=>setTimeout(done,0))}
   }
   if(pos!==e||!variants)fail('没有可用的单字笔迹，请确认文件是已录入的 GFont 字体');
-  return {glyphs,v,skipped,empty,variants,align:alignment(glyphs)}
+  const own=v===4&&b.getUint16(4)===5&&String.fromCharCode(...bytes.subarray(6,11))==='Shizi'&&b.getUint32(11)===3;
+  return {glyphs,v,skipped,empty,variants,align:own?[300,500,1]:alignment(glyphs)}
  }
  return {parse,fit}
 })();
@@ -1330,6 +1349,126 @@ function initGFont(){
   $('#cancelDialog').onclick=()=>{closeInkDialog($('#dialog'));reset()};
   $('#dialog').addEventListener('cancel',reset,{once:true})
  }
+}
+</script><script>'use strict';
+// Legacy GFont v4 supports a BMP character key and a sequence of single-line
+// paths per writing. The ZIP offsets are relative to the embedded archive.
+const GFontWriter=(()=>{
+ function header(name,count,key){
+  const out=new Uint8Array(512),view=new DataView(out.buffer);
+  let i=0;
+  function int(n){view.setUint32(i,n);i+=4}
+  function utf(text){
+   const bytes=new TextEncoder().encode(text);
+   view.setUint16(i,bytes.length);i+=2;out.set(bytes,i);i+=bytes.length
+  }
+  int(4);utf('Shizi');int(3);utf(name);utf(key);utf('Shizi single-line font');
+  int(600);int(count);int(0);int(Math.min(30,count));
+  return out.slice(0,i)
+ }
+ function record(c,writings){
+  const counts=writings.map(v=>v.paths.reduce((s,line)=>s+line.length/2,0));
+  const size=2+counts.reduce((s,n)=>s+8+9*n,0);
+  if(!counts.length||size>8*1024*1024)throw Error('字形数据过大或为空：'+c);
+  const bytes=new Uint8Array(size),b=new DataView(bytes.buffer);
+  b.setUint16(0,c.charCodeAt(0));
+  let i=2;
+  writings.forEach(({paths},j)=>{
+   const n=counts[j];b.setUint32(i,2*n);i+=4;
+   const flags=i+8*n;b.setUint32(flags,n);let k=flags+4;
+   for(const p of paths){
+    if(!p.length||p.length%2)throw Error('笔画不完整：'+c);
+    for(let m=0;m<p.length;m++){
+     const q=p[m];
+     if(!Number.isFinite(q)||q<0||q>600)throw Error('坐标超出画布：'+c);
+     b.setFloat32(i,q-(m%2?500:300));i+=4;
+     if(m%2===0)bytes[k++]=m?1:0
+    }
+   }
+   i=k
+  });
+  return {bytes,first:bytes.subarray(0,10+9*counts[0])}
+ }
+ async function create(name,entries,progress){
+  if(!entries.length||entries.length>=65535)throw Error('请检查字库的字符数量');
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+  const prefix=[header(name,entries.length,id)],parts=[];
+  let error,finished=false,size=0,rawSize=0;
+  const archive=new fflate.Zip((err,chunk,last)=>{
+   if(err){error=err;return}
+   parts.push(chunk);size+=chunk.length;finished=last
+  });
+  for(let i=0;i<entries.length;i++){
+   const [c,versions]=entries[i],{bytes,first}=record(c,versions);
+   if(i<30)prefix.push(first);
+   rawSize+=bytes.length;
+   if(rawSize>120*1024*1024)throw Error('字库过大，请先导出 JSON 备份');
+   const f=new fflate.ZipDeflate(String(c.charCodeAt(0)),{level:1});
+   archive.add(f);f.push(bytes,true);
+   if(error)throw error;
+   if(i%128===0){progress(i+1,entries.length);await new Promise(r=>setTimeout(r,0))}
+  }
+  archive.end();
+  if(error||!finished||!size)throw error||Error('未能生成完整字体');
+  const blob=new Blob([...prefix,...parts],{type:'application/octet-stream'});
+  if(blob.size>96*1024*1024)throw Error('字体过大，请先导出 JSON 备份');
+  return blob
+ }
+ return {create}
+})();
+
+function showFontExport(){
+ if(busy()||traceMode)return toast('请先完成书写或切换');
+ const keys=Object.keys(data).filter(c=>available(c).length);
+ const valid=keys.filter(c=>c.length===1&&c.charCodeAt(0)>=32&&!/[\ud800-\udfff]/.test(c));
+ const entries=valid.map(c=>[c,available(c)]);
+ if(!entries.length)return toast('还没有可导出的整字或符号，部件请用 JSON 备份');
+ const variants=entries.reduce((s,row)=>s+row[1].length,0);
+ const panel=document.createElement('dialog');
+ panel.id='fontExport';panel.setAttribute('aria-labelledby','fontTitle');
+ panel.innerHTML='<h2 id="fontTitle">导出 GFont 字体</h2><p id="fontCount"></p><label for="gfOutputName">字体名称</label><input id="gfOutputName" maxlength="40" autocomplete="off" spellcheck="false"><p id="fontHelp">只导出当前字库已写的整字和符号，保留分笔和多写法。部件、连写样本和书写过程请用 JSON 备份。</p><p id="fontState" role="status"></p><div id="fontActions"><button id="fontClose">取消</button><button id="fontMake" class="primary">生成字体</button><a id="fontDownload" hidden>下载 GFont</a></div><button id="fontShare" hidden>系统分享 · 存储到文件</button>';
+ document.body.append(panel);
+ const find=id=>panel.querySelector('#'+id);
+ const input=find('gfOutputName'),make=find('fontMake'),close=find('fontClose'),share=find('fontShare'),link=find('fontDownload');
+ const say=s=>find('fontState').textContent=s;
+ find('fontCount').textContent=valid.length+' 个字符 · '+variants+' 种写法 · GFont v4';
+ const skip=keys.length-valid.length;
+ if(skip)find('fontHelp').textContent+=' 有 '+skip+' 个扩展字符超出此格式范围，将跳过。';
+ const clean=s=>s.replace(/[<>:"/\\|?*\x00-\x1f\ud800-\udfff]/g,'').trim();
+ const t=new Date(),stamp=[t.getFullYear()%100,t.getMonth()+1,t.getDate(),t.getHours(),t.getMinutes(),t.getSeconds()].map(n=>String(n).padStart(2,'0')).join('');
+ input.value=(clean(books.find(b=>b.id===bookId)?.name||'').slice(0,26)||'我的手写体')+'-'+stamp;
+ say('此格式没有可读取的 UUID，请为不同字体使用不同名称。');
+ let url,working=false;
+ close.onclick=()=>closeInkDialog(panel);
+ panel.oncancel=e=>{if(working)e.preventDefault()};
+ panel.onclose=()=>{if(url)setTimeout(()=>URL.revokeObjectURL(url),60000);panel.remove()};
+ make.onclick=async()=>{
+  if(working)return;
+  const name=input.value.trim().replace(/\.gfont$/i,'').trim();
+  if(!name||name!==clean(name)||/[.]$/.test(name)||/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name)){
+   say('请输入有效名称，不能含斜杠、冒号等文件名特殊字符。');input.focus();return
+  }
+  working=true;close.disabled=make.disabled=input.disabled=true;
+  try{
+   const blob=await GFontWriter.create(name,entries,(i,n)=>say('正在生成 '+i+' / '+n));
+   const filename=name+'.gfont';
+   url=URL.createObjectURL(blob);link.href=url;link.download=filename;
+   link.hidden=false;make.hidden=true;close.textContent='关闭';input.value=name;
+   say('已生成 '+(blob.size<1048576?Math.ceil(blob.size/1024)+' KB':(blob.size/1048576).toFixed(2)+' MB')+'，请下载保存。');
+   link.onclick=()=>say('已请求下载，请在下载目录确认文件。');
+   if(navigator.share&&typeof File==='function'){
+    const file=new File([blob],filename,{type:blob.type});
+    if(!navigator.canShare||navigator.canShare({files:[file]})){
+     share.hidden=false;share.onclick=async()=>{
+      try{await navigator.share({files:[file]});say('请确认文件已保存。')}
+      catch(e){say(e.name==='AbortError'?'已取消分享，可再次保存。':'分享不可用，请点下载 GFont。')}
+     }
+    }
+   }
+  }catch(e){if(!url){make.disabled=input.disabled=false;say('生成失败 · '+e.message)}}
+  finally{working=false;close.disabled=false}
+ };
+ showInkDialog(panel)
 }
 </script><script>'use strict';
 // Safari before 15.4 lacks Array.at, including on the very first raw sample.
